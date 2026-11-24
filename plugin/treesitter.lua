@@ -59,14 +59,8 @@ ts.setup({})
 
 ts.install(languages)
 
-vim.filetype.add({
-	extension = {
-		x64 = "ld.x64",
-		inc = "ld.inc",
-	},
-})
-
 vim.treesitter.language.register("linkerscript", { "ld.x64", "ld.inc" })
+vim.treesitter.language.register("markdown", "mdx")
 
 require("treesitter-context").setup({
 	enable = true, -- Enable this plugin (Can be enabled/disabled later via commands)
@@ -84,8 +78,11 @@ require("treesitter-context").setup({
 	on_attach = nil, -- (fun(buf: integer): boolean) return false to disable attaching
 })
 
+-- mdx uses the markdown parser (registered above). Neovim has no mdx ftplugin to
+-- start treesitter, so add mdx here. Do not add mdx to `languages`: no mdx
+-- parser exists for ts.install().
 vim.api.nvim_create_autocmd("FileType", {
-	pattern = languages,
+	pattern = vim.list_extend(vim.deepcopy(languages), { "mdx" }),
 	callback = function()
 		-- Enable native Neovim treesitter highlighting
 		vim.treesitter.start()

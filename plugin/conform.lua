@@ -6,10 +6,11 @@ vim.pack.add({
 })
 
 local conform = require("conform")
+local eslint_root = require("eslint_root")
 
 -- Filetypes whose formatter is slow to start (Node tools on NFS). These format
 -- after the save in the background instead of blocking the save.
-local slow_filetypes = { markdown = true }
+local slow_filetypes = { markdown = true, mdx = true }
 
 conform.setup({
 	notify_on_error = true,
@@ -45,21 +46,29 @@ conform.setup({
 		cpp = { "clang_format" },
 		-- go = { "gofmt", "goimports" },
 		html = { "djlint" },
-		javascript = { "prettierd" },
-		javascriptreact = { "prettierd" },
+		javascript = { "prettierd", "eslint_d" },
+		javascriptreact = { "prettierd", "eslint_d" },
 		lua = { "stylua" },
 		markdown = { "prettierd" },
-		rust = { "rustfmt" },
+		mdx = { "prettierd" },
 		python = { "ruff_organize_imports", "ruff_format" },
+		rust = { "rustfmt" },
 		sh = { "shfmt" },
 		tex = { "latexindent" },
-		typescript = { "prettierd" },
-		typescriptreact = { "prettierd" },
+		typescript = { "prettierd", "eslint_d" },
+		typescriptreact = { "prettierd", "eslint_d" },
 	},
 
 	formatters = {
 		clang_format = {
 			prepend_args = { "--style=file", "--fallback-style=Google" },
+		},
+
+		-- Run "eslint_d --fix" only when the project has an ESLint config.
+		eslint_d = {
+			condition = function(_, ctx)
+				return eslint_root.find(ctx.dirname) ~= nil
+			end,
 		},
 
 		latexindent = {
