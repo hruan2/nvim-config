@@ -89,9 +89,19 @@ vim.api.nvim_create_autocmd({ "BufWritePre" }, {
 	end,
 })
 
+-- add filetypes
+vim.filetype.add({
+	extension = {
+		x64 = "ld.x64",
+		inc = "ld.inc",
+	},
+})
+
+vim.filetype.add({ extension = { mdx = "mdx" } })
+
 -- Filetypes to enable spellcheck
 local spell_types =
-	{ "text", "plaintex", "typst", "gitcommit", "markdown", "tex" }
+	{ "text", "plaintex", "typst", "gitcommit", "markdown", "tex", "mdx" }
 
 -- Set global spell option to false initially to disable it for all file types
 vim.opt.spell = false
