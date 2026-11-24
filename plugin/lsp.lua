@@ -18,6 +18,13 @@ vim.lsp.config("*", {
 	capabilities = capabilities,
 })
 
+-- rust-analyzer check command: nightly clippy -> stable clippy -> cargo check
+local rustup_home = vim.env.RUSTUP_HOME or vim.fs.normalize("~/.rustup")
+local has_nightly_clippy = vim.fn.glob(
+	rustup_home .. "/toolchains/nightly-[a-z]*/bin/cargo-clippy"
+) ~= ""
+local has_clippy = vim.fn.executable("cargo-clippy") == 1
+
 Lsp_servers = {
 	basedpyright = {
 		settings = {
@@ -86,12 +93,24 @@ Lsp_servers = {
 		},
 	},
 	ruff = {},
-	rust_analyzer = {},
+	rust_analyzer = {
+		settings = {
+			["rust-analyzer"] = {
+				check = {
+					command = has_clippy and "clippy" or "check",
+					-- run clippy on nightly when the nightly toolchain has clippy
+					extraEnv = has_nightly_clippy and {
+						RUSTUP_TOOLCHAIN = "nightly",
+					} or nil,
+				},
+			},
+		},
+	},
 	stylua = {},
 	-- tailwindcss = {},
 	texlab = {},
 	vimls = {},
-	-- vtsls = {},
+	vtsls = {},
 }
 
 for name, server in pairs(Lsp_servers) do
